@@ -25,6 +25,8 @@ from sys import stdout
 class CompressionFormat(object):
     """Enum representing DT compression format for a DT entry.
     """
+    """Enum representing DT compression format for a DT entry.
+    """
     NO_COMPRESSION = 0x00
     ZLIB_COMPRESSION = 0x01
     GZIP_COMPRESSION = 0x02
@@ -130,9 +132,11 @@ class DtEntry(object):
     @property
     def dt_file(self):
         """file: File handle to the DT image file."""
+        """file: File handle to the DT image file."""
         return self.__dt_file
     @property
     def size(self):
+        """int: size in bytes of the DT image file."""
         """int: size in bytes of the DT image file."""
         return self.__dt_size
     @size.setter
@@ -141,6 +145,7 @@ class DtEntry(object):
     @property
     def dt_offset(self):
         """int: offset in DTBO file for this DT image."""
+        """int: offset in DTBO file for this DT image."""
         return self.__dt_offset
     @dt_offset.setter
     def dt_offset(self, value):
@@ -148,25 +153,31 @@ class DtEntry(object):
     @property
     def image_id(self):
         """int: DT entry _id for this DT image."""
+        """int: DT entry _id for this DT image."""
         return self.__id
     @property
     def rev(self):
+        """int: DT entry _rev for this DT image."""
         """int: DT entry _rev for this DT image."""
         return self.__rev
     @property
     def flags(self):
         """int: DT entry _flags for this DT image."""
+        """int: DT entry _flags for this DT image."""
         return self.__flags
     @property
     def custom0(self):
+        """int: DT entry _custom0 for this DT image."""
         """int: DT entry _custom0 for this DT image."""
         return self.__custom0
     @property
     def custom1(self):
         """int: DT entry _custom1 for this DT image."""
+        """int: DT entry _custom1 for this DT image."""
         return self.__custom1
     @property
     def custom2(self):
+        """int: DT entry custom2 for this DT image."""
         """int: DT entry custom2 for this DT image."""
         return self.__custom2
     @property
@@ -371,6 +382,7 @@ class Dtbo(object):
         return '\n'.join(sb)
     @property
     def dt_entries(self):
+        """Returns a list of DtEntry objects found in DTBO file."""
         """Returns a list of DtEntry objects found in DTBO file."""
         return self.__dt_entries
     def compress_dt_entry(self, compression_format, dt_entry_file):
