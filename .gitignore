@@ -153,3 +153,8 @@ arch/arm/boot/dts/vendor
 #Ignoring Android.bp link file
 #
 Android.bp
+*.log
+*.zip
+arch/arm64/Kconfig.bak
+Anykernel3/dtb*
+AnyKernel3/Image

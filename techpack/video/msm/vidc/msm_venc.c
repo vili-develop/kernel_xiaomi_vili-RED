@@ -207,7 +207,7 @@ static struct msm_vidc_ctrl msm_venc_ctrls[] = {
 		.type = V4L2_CTRL_TYPE_INTEGER,
 		.minimum = SINGLE_OUTPUT_BUFFER,
 		.maximum = MAX_NUM_OUTPUT_BUFFERS,
-		.default_value = MAX_NUM_OUTPUT_BUFFERS,
+		.default_value = SINGLE_OUTPUT_BUFFER,
 		.step = 1,
 		.qmenu = NULL,
 	},
@@ -217,7 +217,7 @@ static struct msm_vidc_ctrl msm_venc_ctrls[] = {
 		.type = V4L2_CTRL_TYPE_INTEGER,
 		.minimum = SINGLE_INPUT_BUFFER,
 		.maximum = MAX_NUM_INPUT_BUFFERS,
-		.default_value = MAX_NUM_INPUT_BUFFERS,
+		.default_value = SINGLE_INPUT_BUFFER,
 		.step = 1,
 		.qmenu = NULL,
 	},
@@ -238,7 +238,7 @@ static struct msm_vidc_ctrl msm_venc_ctrls[] = {
 		.type = V4L2_CTRL_TYPE_MENU,
 		.minimum = V4L2_MPEG_VIDEO_BITRATE_MODE_VBR,
 		.maximum = V4L2_MPEG_VIDEO_BITRATE_MODE_CQ,
-		.default_value = V4L2_MPEG_VIDEO_BITRATE_MODE_CQ,
+		.default_value = V4L2_MPEG_VIDEO_BITRATE_MODE_VBR,
 		.menu_skip_mask = ~(
 		(1 << V4L2_MPEG_VIDEO_BITRATE_MODE_VBR) |
 		(1 << V4L2_MPEG_VIDEO_BITRATE_MODE_CBR) |
@@ -255,7 +255,7 @@ static struct msm_vidc_ctrl msm_venc_ctrls[] = {
 		.type = V4L2_CTRL_TYPE_INTEGER,
 		.minimum = MIN_FRAME_QUALITY,
 		.maximum = MAX_FRAME_QUALITY,
-		.default_value = MAX_FRAME_QUALITY,
+		.default_value = DEFAULT_FRAME_QUALITY,
 		.step = FRAME_QUALITY_STEP,
 		.qmenu = NULL,
 	},
@@ -285,7 +285,7 @@ static struct msm_vidc_ctrl msm_venc_ctrls[] = {
 		.type = V4L2_CTRL_TYPE_INTEGER,
 		.minimum = MIN_BIT_RATE,
 		.maximum = MAX_BIT_RATE,
-		.default_value = MAX_BIT_RATE,
+		.default_value = DEFAULT_BIT_RATE,
 		.step = BIT_RATE_STEP,
 		.qmenu = NULL,
 	},
@@ -307,7 +307,7 @@ static struct msm_vidc_ctrl msm_venc_ctrls[] = {
 		.type = V4L2_CTRL_TYPE_MENU,
 		.minimum = V4L2_MPEG_VIDEO_H264_PROFILE_BASELINE,
 		.maximum = V4L2_MPEG_VIDEO_H264_PROFILE_CONSTRAINED_HIGH,
-		.default_value = V4L2_MPEG_VIDEO_H264_PROFILE_CONSTRAINED_HIGH,
+		.default_value = V4L2_MPEG_VIDEO_H264_PROFILE_HIGH,
 		.menu_skip_mask = ~(
 		(1 << V4L2_MPEG_VIDEO_H264_PROFILE_BASELINE) |
 		(1 << V4L2_MPEG_VIDEO_H264_PROFILE_CONSTRAINED_BASELINE) |

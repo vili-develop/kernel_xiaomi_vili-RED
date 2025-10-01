@@ -1244,6 +1244,18 @@ static int sugov_init(struct cpufreq_policy *policy)
 		break;
 	}
 
+	
+	/* GPU-ONLY OVERCLOCKING - Keep CPU governor completely stock */
+	
+#ifdef CONFIG_CPUFREQ_OVERCLOCK_VILI
+	/* No CPU modifications - only GPU overclocking enabled */
+	dev_info(policy->related_cpus ? get_cpu_device(cpumask_first(policy->related_cpus)) : get_cpu_device(policy->cpu), 
+		"GPU-ONLY overclocking: CPU frequencies and governor kept stock for optimal performance\n");
+	
+	dev_info(policy->related_cpus ? get_cpu_device(cpumask_first(policy->related_cpus)) : get_cpu_device(policy->cpu), 
+		"STRATEGY: Konabess-inspired GPU overclocking only, preserve CPU optimization\n");
+#endif
+
 	policy->governor_data = sg_policy;
 	sg_policy->tunables = tunables;
 

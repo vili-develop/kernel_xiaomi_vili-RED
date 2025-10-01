@@ -6,6 +6,7 @@
 #include "xiaomi-sm8350-common.dtsi"
 #include "vili-audio-overlay.dtsi"
 #include "camera/vili-sm8350-camera-sensor.dtsi"
+#include "lahaina-thermal-overclocking.dtsi"
 
 &soc {
 	xiaomi_touch {

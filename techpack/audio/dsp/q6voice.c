@@ -4689,6 +4689,14 @@ static int voice_setup_vocproc(struct voice_data *v)
 				__func__, ret);
 
 		voice_send_netid_timing_cmd(v);
+
+		/* Enable ECNS by default for VoIP sessions to fix echo issues */
+		if (!v->ecns_enable) {
+			v->ecns_enable = 1;
+			v->ecns_module_id = MODULE_ID_VOICE_MODULE_ST;
+			pr_debug("%s: ECNS enabled by default for VoIP session 0x%x\n",
+				 __func__, v->session_id);
+		}
 	}
 
 	if (v->st_enable && !v->tty_mode)
@@ -5298,6 +5306,14 @@ static void voc_update_session_params(struct voice_data *v)
 	v->dev_tx.dev_mute =  common.default_mute_val;
 	v->stream_rx.stream_mute = common.default_mute_val;
 	v->stream_tx.stream_mute = common.default_mute_val;
+
+	/* Enable ECNS by default for VoIP sessions to fix echo issues */
+	if (is_voip_session(v->session_id)) {
+		v->ecns_enable = 1;
+		v->ecns_module_id = MODULE_ID_VOICE_MODULE_ST;
+		pr_debug("%s: ECNS enabled by default for VoIP session 0x%x\n",
+			 __func__, v->session_id);
+	}
 }
 
 static int voice_destroy_vocproc(struct voice_data *v)

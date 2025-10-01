@@ -78,3 +78,93 @@ config QCOM_KGSL_QDSS_STM
 	 When enabled, the Adreno GPU QDSS STM support is enabled. GPU QDSS STM
 	 memory will be mapped to GPU and QDSS clock needed to access this memory
 	 is voted. Debug kernels should say 'Y' here.
+
+config KONABESS_GPU_INTEGRATION
+	bool "Konabess GPU frequency and voltage integration"
+	depends on QCOM_KGSL
+	help
+	  Enable integration of Konabess GPU frequency and voltage settings
+	  into the kernel. This provides enhanced GPU performance profiles
+	  with optimized frequencies up to 900MHz and multiple speed-bin
+	  configurations similar to those used by Konabess app.
+	  
+	  Features include:
+	  - Multi speed-bin support (0, 1, 3, 5, 7)
+	  - Enhanced GPU frequencies up to 900MHz
+	  - Optimized voltage levels (ACD levels)
+	  - Bus frequency scaling for different DDR types
+	  - Conservative power management
+	  
+	  This is intended for advanced users who want Konabess-like
+	  GPU performance tuning directly in the kernel without requiring
+	  the separate Konabess application.
+	  
+	  Say Y if you want Konabess-style GPU performance integration.
+
+config KONABESS_AUTO_SCALING
+	bool "Enable automated GPU frequency scaling"
+	depends on KONABESS_GPU_INTEGRATION
+	default y
+	help
+	  Enable automated GPU frequency scaling that dynamically adjusts
+	  GPU frequencies based on utilization and thermal conditions.
+	  
+	  The automated scaling system provides:
+	  - 4-level frequency progression (855MHz → 870MHz → 880MHz → 900MHz)
+	  - Intelligent thermal monitoring and protection
+	  - GPU utilization-based scaling decisions
+	  - Stability counter requirements for safe scaling
+	  - Hands-off operation without manual intervention
+	  
+	  When enabled, the system starts conservatively at 855MHz and
+	  automatically scales up to higher frequencies under sustained
+	  GPU load while maintaining thermal safety.
+	  
+	  Say Y for fully automated frequency management.
+	  Say N to use only static Konabess frequency tables.
+
+config KONABESS_AUTO_SCALING_AGGRESSIVE
+	bool "Use aggressive scaling parameters"
+	depends on KONABESS_AUTO_SCALING
+	help
+	  Use more aggressive parameters for automated GPU scaling:
+	  - Faster upscaling (2 stability cycles instead of 4)
+	  - Shorter monitoring intervals (10 seconds instead of 15)
+	  - Lower thermal thresholds for sustained performance
+	  
+	  This provides better performance responsiveness but may
+	  increase power consumption and thermal stress.
+	  
+	  Say Y for faster scaling response.
+	  Say N for conservative default scaling.
+
+config KONABESS_MAX_FREQ_900MHZ
+	bool "Enable 900MHz maximum frequency"
+	depends on KONABESS_AUTO_SCALING
+	default y
+	help
+	  Allow automated scaling to reach 900MHz under optimal conditions.
+	  
+	  When disabled, maximum automated scaling frequency is limited
+	  to 880MHz for increased stability and thermal margin.
+	  
+	  Say Y to enable full 900MHz scaling (recommended for most users).
+	  Say N to cap automated scaling at 880MHz for extra safety.
+
+config KONABESS_SYSFS_DEBUG
+	bool "Enable sysfs debug interface"
+	depends on KONABESS_GPU_INTEGRATION
+	help
+	  Create additional sysfs files for monitoring and debugging
+	  Konabess GPU integration and automated scaling.
+	  
+	  Provides access to:
+	  - Real-time scaling status and statistics
+	  - Manual frequency override controls
+	  - Thermal violation counters
+	  - Stability monitoring data
+	  
+	  Useful for development and advanced tuning.
+	  
+	  Say Y if you want detailed runtime monitoring.
+	  Say N for minimal sysfs interface.

@@ -20,6 +20,66 @@
 #include <linux/module.h>
 
 #define CHACHA_KEY_WORDS	(CHACHA_KEY_SIZE / sizeof(u32))
+#define CHACHA_STATE_WORDS	16
+
+/* Helper functions to bridge the API differences */
+static inline void chacha_init(u32 *state, const u32 *key, const u8 *iv)
+{
+	struct chacha_ctx ctx = {
+		.key = {key[0], key[1], key[2], key[3], key[4], key[5], key[6], key[7]},
+		.nrounds = 20
+	};
+	crypto_chacha_init(state, &ctx, iv);
+}
+
+static void chacha_crypt(u32 *state, u8 *dst, const u8 *src, u32 len, int nrounds)
+{
+	u8 keystream[CHACHA_BLOCK_SIZE];
+	while (len >= CHACHA_BLOCK_SIZE) {
+		chacha_block(state, keystream, nrounds);
+		crypto_xor_cpy(dst, src, keystream, CHACHA_BLOCK_SIZE);
+		len -= CHACHA_BLOCK_SIZE;
+		dst += CHACHA_BLOCK_SIZE;
+		src += CHACHA_BLOCK_SIZE;
+	}
+	if (len) {
+		chacha_block(state, keystream, nrounds);
+		crypto_xor_cpy(dst, src, keystream, len);
+	}
+}
+
+/* Simple poly1305 wrapper functions */
+struct poly1305_ctx_simple {
+	struct poly1305_state state;
+	struct poly1305_key key;
+};
+
+static void poly1305_init(struct poly1305_ctx_simple *ctx, const u8 *key)
+{
+	poly1305_core_setkey(&ctx->key, key);
+	poly1305_core_init(&ctx->state);
+}
+
+static void poly1305_update(struct poly1305_ctx_simple *ctx, const u8 *src, unsigned int len)
+{
+	unsigned int nblocks = len / POLY1305_BLOCK_SIZE;
+	if (nblocks)
+		poly1305_core_blocks(&ctx->state, &ctx->key, src, nblocks);
+	
+	/* Handle remaining bytes */
+	unsigned int remaining = len % POLY1305_BLOCK_SIZE;
+	if (remaining) {
+		u8 block[POLY1305_BLOCK_SIZE] = {0};
+		memcpy(block, src + nblocks * POLY1305_BLOCK_SIZE, remaining);
+		block[remaining] = 1;
+		poly1305_core_blocks(&ctx->state, &ctx->key, block, 1);
+	}
+}
+
+static void poly1305_final(struct poly1305_ctx_simple *ctx, u8 *mac)
+{
+	poly1305_core_emit(&ctx->state, mac);
+}
 
 static void chacha_load_key(u32 *k, const u8 *in)
 {
@@ -58,7 +118,7 @@ __chacha20poly1305_encrypt(u8 *dst, const u8 *src, const size_t src_len,
 			   const u8 *ad, const size_t ad_len, u32 *chacha_state)
 {
 	const u8 *pad0 = page_address(ZERO_PAGE(0));
-	struct poly1305_desc_ctx poly1305_state;
+	struct poly1305_ctx_simple poly1305_state;
 	union {
 		u8 block0[POLY1305_KEY_SIZE];
 		__le64 lens[2];
@@ -126,7 +186,7 @@ __chacha20poly1305_decrypt(u8 *dst, const u8 *src, const size_t src_len,
 			   const u8 *ad, const size_t ad_len, u32 *chacha_state)
 {
 	const u8 *pad0 = page_address(ZERO_PAGE(0));
-	struct poly1305_desc_ctx poly1305_state;
+	struct poly1305_ctx_simple poly1305_state;
 	size_t dst_len;
 	int ret;
 	union {
@@ -213,7 +273,7 @@ bool chacha20poly1305_crypt_sg_inplace(struct scatterlist *src,
 				       int encrypt)
 {
 	const u8 *pad0 = page_address(ZERO_PAGE(0));
-	struct poly1305_desc_ctx poly1305_state;
+	struct poly1305_ctx_simple poly1305_state;
 	u32 chacha_state[CHACHA_STATE_WORDS];
 	struct sg_mapping_iter miter;
 	size_t partial = 0;

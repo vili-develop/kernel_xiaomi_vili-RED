@@ -105,3 +105,11 @@ quiet_cmd_stubcopy = STUBCPY $@
 #
 STUBCOPY_FLAGS-$(CONFIG_ARM)	+= --rename-section .data=.data.efistub
 STUBCOPY_RELOC-$(CONFIG_ARM)	:= R_ARM_ABS
+
+# Remove all PGO instrumentation flags to avoid absolute symbol references in EFI stub
+KBUILD_CFLAGS := $(filter-out -fprofile-generate%, $(KBUILD_CFLAGS))
+KBUILD_CFLAGS := $(filter-out -fprofile-instr-generate%, $(KBUILD_CFLAGS))
+KBUILD_CFLAGS := $(filter-out -fprofile-arcs, $(KBUILD_CFLAGS))
+KBUILD_CFLAGS := $(filter-out -fprofile-use%, $(KBUILD_CFLAGS))
+KBUILD_CFLAGS := $(filter-out -fprofile-instr-use%, $(KBUILD_CFLAGS))
+KBUILD_CFLAGS += -fno-profile-generate -fno-profile-instr-generate -fno-profile-arcs

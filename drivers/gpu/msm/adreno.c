@@ -29,6 +29,9 @@
 #include "kgsl_bus.h"
 #include "kgsl_trace.h"
 #include "kgsl_util.h"
+#ifdef CONFIG_KONABESS_GPU_INTEGRATION
+#include "konabess_gpu.h"
+#endif
 
 /* Include the master list of GPU cores that are supported */
 #include "adreno-gpulist.h"
@@ -768,6 +771,11 @@ static int adreno_of_parse_pwrlevels(struct adreno_device *adreno_dev,
 		kgsl_of_property_read_ddrtype(child,
 			"qcom,bus-max", &level->bus_max);
 	}
+
+#ifdef CONFIG_KONABESS_GPU_INTEGRATION
+	/* Apply Konabess GPU integration for enhanced performance */
+	konabess_apply_gpu_settings(adreno_dev);
+#endif
 
 	adreno_build_opp_table(&device->pdev->dev, pwr);
 	return 0;

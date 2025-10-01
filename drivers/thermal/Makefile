@@ -63,3 +63,5 @@ obj-$(CONFIG_THERMAL_TSENS)     += msm-tsens-driver.o
 msm-tsens-driver-objs     := msm-tsens.o tsens2xxx.o tsens-dbg.o tsens-mtc.o tsens1xxx.o tsens-calib.o
 obj-$(CONFIG_SPRD_THERMAL)	+= sprd_thermal.o
 obj-$(CONFIG_MI_THERMAL_INTERFACE) += mi_thermal_interface.o
+# Minimal thermal support for frequency replacement approach
+obj-$(CONFIG_CPUFREQ_OVERCLOCK_VILI) += vili_thermal_relaxation.o
